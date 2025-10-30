@@ -1,8 +1,8 @@
-"""Initial migration of all models
+"""Fixed Order model
 
-Revision ID: 339997a6ed44
+Revision ID: d004d5d2c1ab
 Revises: 
-Create Date: 2025-09-24 07:15:56.513283
+Create Date: 2025-10-30 11:29:41.745212
 
 """
 from alembic import op
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = '339997a6ed44'
+revision = 'd004d5d2c1ab'
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -36,13 +36,17 @@ def upgrade():
     sa.PrimaryKeyConstraint('contact_id')
     )
     op.create_table('users',
-    sa.Column('user_id', sa.Integer(), nullable=False),
+    sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('name', sa.String(length=100), nullable=False),
     sa.Column('email', sa.String(length=120), nullable=False),
-    sa.Column('contact', sa.String(length=50), nullable=False),
-    sa.Column('password', sa.Text(), nullable=False),
-    sa.Column('created_at', sa.DateTime(), nullable=True),
-    sa.PrimaryKeyConstraint('user_id'),
+    sa.Column('phone', sa.String(length=20), nullable=False),
+    sa.Column('address', sa.String(length=250), nullable=True),
+    sa.Column('password', sa.String(length=128), nullable=False),
+    sa.Column('user_type', sa.String(length=20), nullable=False),
+    sa.Column('email_preferences', sa.Boolean(), nullable=True),
+    sa.Column('created_at', sa.DateTime(), nullable=False),
+    sa.Column('updated_at', sa.DateTime(), nullable=True),
+    sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('email')
     )
     op.create_table('orders',
@@ -51,7 +55,7 @@ def upgrade():
     sa.Column('total_amount', sa.Float(), nullable=False),
     sa.Column('status', sa.String(length=50), nullable=False),
     sa.Column('created_at', sa.DateTime(), nullable=True),
-    sa.ForeignKeyConstraint(['user_id'], ['users.user_id'], ),
+    sa.ForeignKeyConstraint(['user_id'], ['users.id'], ),
     sa.PrimaryKeyConstraint('order_id')
     )
     op.create_table('products',
@@ -61,7 +65,7 @@ def upgrade():
     sa.Column('brand', sa.String(length=100), nullable=False),
     sa.Column('description', sa.Text(), nullable=True),
     sa.Column('price', sa.Float(), nullable=False),
-    sa.Column('created_at', sa.DateTime(), nullable=True),
+    sa.Column('created_at', sa.DateTime(), nullable=False),
     sa.Column('category_id', sa.Integer(), nullable=False),
     sa.ForeignKeyConstraint(['category_id'], ['categories.category_id'], ),
     sa.PrimaryKeyConstraint('product_id'),
